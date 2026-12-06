@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin 𝒮yloriaིྀ ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #2a2328;
+      --bg-grad-top: #4d454a;
+      --bg-grad-bot: #151214;
+      --card-bg: rgba(252, 246, 248, 0.96);
+      --accent-plum: #3f353c;
+      --accent-mauve: #7e6a77;
+      --accent-blush: #f9e6ec;
+      --border-soft: #dfd4da;
+      --text-main: #2a2328;
+      --text-muted: #6e636b;
+      --title-color: #3f353c;
+      --btn-bg: #3f353c;
+      --btn-hover: #544650;
+      --glow-shadow: 0 12px 32px rgba(21, 18, 20, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--bg-grad-top) 0%, var(--bg-color) 52%, var(--bg-grad-bot) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 24px 16px 80px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+    }
+
+    .floating-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .soft-orb {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(250, 232, 238, 0.25), rgba(210, 176, 199, 0.1) 62%, rgba(63, 53, 60, 0) 100%);
+      filter: blur(1px);
+      animation: orbFloat linear infinite;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.92);
+        opacity: 0;
+      }
+      18% { opacity: 0.7; }
+      82% { opacity: 0.6; }
+      100% {
+        transform: translate3d(20px, -120vh, 0) scale(1.06);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      position: relative;
+      z-index: 2;
+    }
+
+    #loginView {
+      min-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 30px;
+      padding: 38px 24px;
+      box-shadow: var(--glow-shadow);
+      border: 2px solid #ffffff;
+      text-align: center;
+    }
+
+    .login-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--title-color);
+      margin-bottom: 22px;
+    }
+
+    .form-group {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      padding-left: 4px;
+      font-weight: 600;
+    }
+
+    .input-field, .textarea-field {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      font-size: 13.5px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--accent-plum);
+      box-shadow: 0 0 0 3px rgba(63, 53, 60, 0.14);
+    }
+
+    .btn-plum {
+      width: 100%;
+      background: linear-gradient(135deg, var(--btn-hover), var(--btn-bg));
+      color: #fdf9fa;
+      border: none;
+      padding: 12px;
+      border-radius: 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(63, 53, 60, 0.3);
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+
+    .error-text {
+      color: #8f2d22;
+      font-size: 13px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #dashboardView {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding: 4px 6px;
+    }
+
+    .welcome-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fdf9fa;
+    }
+
+    .logout-btn {
+      background: #fcf6f8;
+      color: var(--title-color);
+      border: 1.5px solid var(--border-soft);
+      padding: 6px 14px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .panel-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 26px;
+      padding: 20px 18px;
+      box-shadow: var(--glow-shadow);
+      border: 2px solid #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--title-color);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .upload-box {
+      border: 1.5px dashed var(--accent-mauve);
+      border-radius: 20px;
+      padding: 14px;
+      text-align: center;
+      background: #ffffff;
+      margin-bottom: 14px;
+    }
+
+    .preview-banner {
+      width: 100%;
+      height: 120px;
+      border-radius: 16px;
+      object-fit: cover;
+      margin-bottom: 10px;
+      display: none;
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .preview-profile {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin: 0 auto 10px;
+      display: none;
+      border: 2px solid var(--accent-plum);
+    }
+
+    .file-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, var(--btn-hover), var(--btn-bg));
+      color: #fdf9fa;
+      padding: 8px 18px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(63, 53, 60, 0.25);
+    }
+
+    .hl-admin-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .hl-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .hl-cover-preview {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--border-soft);
+      background: var(--accent-blush);
+    }
+
+    .stories-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .story-slot {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 12px;
+      border: 1px dashed var(--accent-mauve);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #fcf8fa;
+    }
+
+    .story-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .del-story-btn {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      background: rgba(63, 53, 60, 0.9);
+      color: #fdf9fa;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      font-size: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .admin-posts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .admin-post-slot {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      border: 1.5px dashed var(--accent-mauve);
+      position: relative;
+      overflow: hidden;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .admin-post-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .post-edit-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(21, 18, 20, 0.52);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .admin-post-slot:hover .post-edit-overlay {
+      opacity: 1;
+    }
+
+    .btn-post-change {
+      background: #fcf6f8;
+      color: var(--title-color);
+      border-radius: 12px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .reviews-admin-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-item {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-delete {
+      background: var(--accent-blush);
+      border: 1px solid var(--border-soft);
+      color: var(--title-color);
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-container" id="adminOrbContainer"></div>
+
+  <div class="container">
+
+    <div id="loginView">
+      <div class="login-card">
+        <h1 class="login-title">Admin Login 𝒮yloriaིྀ ♡</h1>
+
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label>email</label>
+            <input type="email" id="emailInput" class="input-field" placeholder="Julbbysenn7zn@gmail.com" required>
+          </div>
+
+          <div class="form-group">
+            <label>password</label>
+            <input type="password" id="passwordInput" class="input-field" placeholder="••••••••" required>
+          </div>
+
+          <button type="submit" class="btn-plum">เข้าสู่ระบบ</button>
+          <p id="loginError" class="error-text">อีเมลหรือรหัสผ่านไม่ถูกต้องค่ะ</p>
+        </form>
+      </div>
+    </div>
+
+    <div id="dashboardView">
+
+      <div class="top-bar">
+        <div class="welcome-text">welcome admin 𝒮yloriaིྀ ♡</div>
+        <button class="logout-btn" onclick="handleLogout()">Log Out</button>
+      </div>
+
+      <!-- 1. ข้อมูลร้าน -->
+      <div class="panel-card">
+        <div class="panel-title">ข้อมูลร้านและโปรไฟล์ไอจี</div>
+
+        <div class="form-group">
+          <label>รูปแบนเนอร์ (เลือกจากโทรศัพท์)</label>
+          <div class="upload-box">
+            <img id="bannerPreview" class="preview-banner" alt="Banner Preview">
+            <label class="file-btn">
+              เลือกรูปแบนเนอร์จากเครื่อง
+              <input type="file" accept="image/*" style="display: none;" onchange="handleImageFile(this, 'bannerPreview', 'banner', 550)">
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>รูปโปรไฟล์ (เลือกจากโทรศัพท์)</label>
+          <div class="upload-box">
+            <img id="profilePreview" class="preview-profile" alt="Profile Preview">
+            <label class="file-btn">
+              เลือกรูปโปรไฟล์จากเครื่อง
+              <input type="file" accept="image/*" style="display: none;" onchange="handleImageFile(this, 'profilePreview', 'profile', 350)">
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>ชื่อร้าน (Instagram Username)</label>
+          <input type="text" id="storeNameInput" class="input-field" placeholder="𝒮yloriaིྀ ♡">
+        </div>
+
+        <div class="form-group">
+          <label>ข้อความไบโอร้าน</label>
+          <textarea id="storeBioInput" class="textarea-field" rows="4" placeholder="Welcome to 𝒮yloriaིྀ ♡..."></textarea>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+          <div class="form-group">
+            <label>Posts</label>
+            <input type="text" id="statPostsInput" class="input-field" placeholder="6">
+          </div>
+          <div class="form-group">
+            <label>Followers</label>
+            <input type="text" id="statFollowersInput" class="input-field" placeholder="2.4k">
+          </div>
+          <div class="form-group">
+            <label>Following</label>
+            <input type="text" id="statFollowingInput" class="input-field" placeholder="189">
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. ไฮไลท์ 4 รายการ (ใส่รูปได้ไม่จำกัด) -->
+      <div class="panel-card">
+        <div class="panel-title">จัดการไฮไลท์ 4 รายการ (ใส่รูปจากเครื่องได้ไม่จำกัด)</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 12px;">
+          เปลี่ยนรูปปก ตั้งชื่อ และเลือกรูปสตอรี่จากโทรศัพท์ได้ไม่จำกัดจำนวนต่อหนึ่งไฮไลท์
+        </p>
+
+        <div id="highlightsAdminBox"></div>
+      </div>
+
+      <!-- 3. โพสต์ 6 รูป -->
+      <div class="panel-card">
+        <div class="panel-title">จัดการรูป 6 โพสต์</div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
+          แตะที่รูปเพื่อเลือกรูปภาพของโพสต์นั้นๆ จากโทรศัพท์ได้เลยค่ะ
+        </p>
+
+        <div class="admin-posts-grid" id="adminPostsGrid"></div>
+      </div>
+
+      <!-- 4. เพลง -->
+      <div class="panel-card">
+        <div class="panel-title">ลิงก์เพลงพื้นหลัง (.mp3)</div>
+        <div class="form-group" style="margin-bottom: 0;">
+          <input type="url" id="musicUrlInput" class="input-field" placeholder="https://file.garden/asG8Gt-rqWIpi3II/The%20Weeknd%2C%20JENNIE%20%26%20Lily%20Rose%20Depp%20-%20One%20Of%20The%20Girls%20(Official%20Audio).mp3">
+        </div>
+      </div>
+
+      <button type="button" class="btn-plum" id="saveAllBtn" style="font-size: 15px; padding: 14px; margin-bottom: 20px;" onclick="saveAllToCloud()">
+        บันทึกขึ้นระบบ (หน้าเว็บเปลี่ยนทันที)
+      </button>
+
+      <!-- 5. จัดการรีวิว -->
+      <div class="panel-card">
+        <div class="panel-title">รีวิวจากลูกค้า (กดลบได้)</div>
+        <div class="reviews-admin-list" id="reviewsAdminContainer">
+          <p style="text-align: center; color: var(--text-muted); font-size: 12.5px;">กำลังโหลดรีวิว...</p>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    const AUTH_EMAIL = "Julbbysenn7zn@gmail.com";
+    const AUTH_PASS = "Julyizn07";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    function normalizeMediaUrl(url) {
+      if (!url) return '';
+      return String(url).trim().replace(/([?&])dl=0\b/i, '$1raw=1');
+    }
+
+    const DEFAULT_HIGHLIGHTS = [
+      {
+        title: "ׄ𓈒♡ׅ྇𓈒ׄ࿐ׅׄ‧𓂂",
+        cover: "https://www.dropbox.com/scl/fi/o8zwijchgwswir2ywv1sj/IMG_6098.jpeg?rlkey=fow15d5bzk5fwc7saysz3qfv5&st=mymfb8p4&raw=1",
+        stories: []
+      },
+      {
+        title: "𓈒ִ♥︎͙𓈒ᯫཾׅ",
+        cover: "https://www.dropbox.com/scl/fi/jn33g6omp1uxzonkrmsz1/IMG_6099.jpeg?rlkey=dflsi1ys8f2mlqvkj16ndrjw6&st=2st11a1q&raw=1",
+        stories: []
+      },
+      {
+        title: "❯ׄ𓂂•̩̩͙ཾ.♡ᚐ𓈒",
+        cover: "https://www.dropbox.com/scl/fi/kjpzon2aj1vwy4z9e60p3/IMG_6100.jpeg?rlkey=8xikw203kk425vc5i3npazta7&st=jgfrv6zf&raw=1",
+        stories: []
+      },
+      {
+        title: ".ׄ𓂂ཾׅׄ࿓‧˙ׅ༅𓈒܁",
+        cover: "https://www.dropbox.com/scl/fi/ey01n3pazq8e715szbcb3/IMG_6101.jpeg?rlkey=37lqu6e81amxo39jnmjo3ur7i&st=67tv54g0&raw=1",
+        stories: []
+      }
+    ];
+
+    const DEFAULT_POSTS = [
+      "https://www.dropbox.com/scl/fi/gab1k3zaommjtan9wx6m5/IMG_6102.jpeg?rlkey=usogmeo7c5p9a2ev1s36qd4ei&st=0rp083li&raw=1",
+      "https://www.dropbox.com/scl/fi/r6lk2syisugu2igiqei62/IMG_6103.jpeg?rlkey=5sa5eq1pmcq2yp6u2ivezkrcu&st=r4w613t3&raw=1",
+      "https://www.dropbox.com/scl/fi/217bil37yfj0cbbulz0q7/IMG_6104.jpeg?rlkey=ndcr9f2dqh3cnrsvhptn0t0bf&st=cdf14qtj&raw=1",
+      "https://www.dropbox.com/scl/fi/lf03br0prea381xz75zv9/IMG_6105.jpeg?rlkey=gkeusi2v79rrwuaq9o3lcy376&st=4bfplsbi&raw=1",
+      "https://www.dropbox.com/scl/fi/ty18xou38ae4iooxjat45/IMG_6106.jpeg?rlkey=askpzblbdeigcvew9y6mth04p&st=n17m98l7&raw=1",
+      "https://www.dropbox.com/scl/fi/nu7vhw2e97p3d2b7bjpjs/IMG_6107.jpeg?rlkey=icx422c73xmcw4hqbsb4gca7f&st=l7wb3rw0&raw=1"
+    ];
+
+    let siteData = {
+      banner: "https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1",
+      profile: "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1",
+      storeName: "𝒮yloriaིྀ ♡",
+      storeBio: "Welcome to 𝒮yloriaིྀ ♡\n♡ app premium ขายป้าย เติมเกม\n  ྀི ⠀contact⠀ ֹ⠀ seiya⠀𓈒⠀۶ৎ\nℒine id⠀𓈒⠀@586mzifu",
+      statPosts: "6",
+      statFollowers: "2.4k",
+      statFollowing: "189",
+      musicUrl: "https://file.garden/asG8Gt-rqWIpi3II/The%20Weeknd%2C%20JENNIE%20%26%20Lily%20Rose%20Depp%20-%20One%20Of%20The%20Girls%20(Official%20Audio).mp3",
+      highlights: DEFAULT_HIGHLIGHTS.map(h => ({ ...h, stories: [...h.stories] })),
+      posts: [...DEFAULT_POSTS]
+    };
+
+    window.onload = function() {
+      if (sessionStorage.getItem('syloria_admin_auth_v1') === 'true') {
+        showDashboard();
+      }
+    };
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('emailInput').value.trim();
+      const pass = document.getElementById('passwordInput').value.trim();
+      const err = document.getElementById('loginError');
+
+      if (email.toLowerCase() === AUTH_EMAIL.toLowerCase() && pass === AUTH_PASS) {
+        sessionStorage.setItem('syloria_admin_auth_v1', 'true');
+        err.style.display = 'none';
+        showDashboard();
+      } else {
+        err.style.display = 'block';
+      }
+    }
+
+    function handleLogout() {
+      sessionStorage.removeItem('syloria_admin_auth_v1');
+      document.getElementById('dashboardView').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+    }
+
+    async function showDashboard() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('dashboardView').style.display = 'block';
+
+      try {
+        const doc = await db.collection("syloria_app_v1").doc("profile_data").get();
+        if (doc.exists) {
+          const loaded = doc.data();
+          siteData = { ...siteData, ...loaded };
+          if (!Array.isArray(siteData.highlights) || siteData.highlights.length === 0) {
+            siteData.highlights = DEFAULT_HIGHLIGHTS.map(h => ({ ...h, stories: [...h.stories] }));
+          } else {
+            siteData.highlights = siteData.highlights.slice(0, 4).map((hl, idx) => ({
+              title: hl.title || DEFAULT_HIGHLIGHTS[idx]?.title || `Highlight ${idx + 1}`,
+              cover: normalizeMediaUrl(hl.cover) || DEFAULT_HIGHLIGHTS[idx]?.cover || '',
+              stories: Array.isArray(hl.stories) ? hl.stories : []
+            }));
+          }
+        }
+      } catch (err) {
+        console.error(err);
+      }
+
+      renderAdminPanels();
+      listenReviewsAdmin();
+    }
+
+    function renderAdminPanels() {
+      if (siteData.banner) {
+        const b = document.getElementById('bannerPreview');
+        b.src = normalizeMediaUrl(siteData.banner);
+        b.style.display = 'block';
+      }
+      if (siteData.profile) {
+        const p = document.getElementById('profilePreview');
+        p.src = normalizeMediaUrl(siteData.profile);
+        p.style.display = 'block';
+      }
+      document.getElementById('storeNameInput').value = siteData.storeName || '𝒮yloriaིྀ ♡';
+      document.getElementById('storeBioInput').value = siteData.storeBio || '';
+      document.getElementById('statPostsInput').value = siteData.statPosts || '6';
+      document.getElementById('statFollowersInput').value = siteData.statFollowers || '2.4k';
+      document.getElementById('statFollowingInput').value = siteData.statFollowing || '189';
+      document.getElementById('musicUrlInput').value = siteData.musicUrl || '';
+
+      const hlBox = document.getElementById('highlightsAdminBox');
+      hlBox.innerHTML = '';
+
+      siteData.highlights.slice(0, 4).forEach((hl, hIdx) => {
+        const card = document.createElement('div');
+        card.className = 'hl-admin-card';
+
+        let storiesHTML = '';
+        const currentCount = Array.isArray(hl.stories) ? hl.stories.length : 0;
+
+        if (hl.stories) {
+          hl.stories.forEach((stImg, sIdx) => {
+            storiesHTML += `
+              <div class="story-slot">
+                <img src="${normalizeMediaUrl(stImg)}">
+                <button class="del-story-btn" onclick="removeStoryImage(${hIdx}, ${sIdx})">x</button>
+              </div>
+            `;
+          });
+        }
+
+        const addBtnHTML = `
+          <div class="story-slot" style="cursor: pointer;">
+            <label style="cursor: pointer; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--title-color); font-weight: 700;">
+              +
+              <input type="file" accept="image/*" style="display: none;" onchange="addStoryImage(this, ${hIdx})">
+            </label>
+          </div>
+        `;
+
+        const defaultCover = DEFAULT_HIGHLIGHTS[hIdx]?.cover || siteData.profile;
+        card.innerHTML = `
+          <div style="font-weight: 700; color: var(--title-color); margin-bottom: 8px;">ไฮไลท์ที่ ${hIdx + 1}</div>
+          <div class="hl-header-row">
+            <img src="${normalizeMediaUrl(hl.cover) || defaultCover}" class="hl-cover-preview" id="hlCoverPreview_${hIdx}">
+            <div style="flex: 1;">
+              <input type="text" id="hlTitle_${hIdx}" class="input-field" value="${hl.title || ''}" placeholder="ชื่อไฮไลท์" style="margin-bottom: 6px;">
+              <label class="file-btn" style="font-size: 11px; padding: 5px 12px;">
+                เลือกรูปปกจากเครื่อง
+                <input type="file" accept="image/*" style="display: none;" onchange="changeHlCover(this, ${hIdx})">
+              </label>
+            </div>
+          </div>
+
+          <div style="font-size: 12px; font-weight: 600; color: var(--text-muted); margin-top: 10px;">
+            รูปในสตอรี่ (${currentCount} รูป - ไม่จำกัด):
+          </div>
+          <div class="stories-grid">
+            ${storiesHTML}
+            ${addBtnHTML}
+          </div>
+        `;
+        hlBox.appendChild(card);
+      });
+
+      const grid = document.getElementById('adminPostsGrid');
+      grid.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const rawImg = (siteData.posts && siteData.posts[i]) ? siteData.posts[i] : DEFAULT_POSTS[i];
+        const img = normalizeMediaUrl(rawImg);
+        const slot = document.createElement('div');
+        slot.className = 'admin-post-slot';
+        slot.innerHTML = `
+          <img src="${img}" id="postSlotImg_${i}">
+          <div class="post-edit-overlay">
+            <label class="btn-post-change">
+              เลือกรูป
+              <input type="file" accept="image/*" style="display: none;" onchange="changePostImage(this, ${i})">
+            </label>
+          </div>
+        `;
+        grid.appendChild(slot);
+      }
+    }
+
+    function compressImage(file, maxWidth, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageFile(input, previewId, key, maxWidth) {
+      if (input.files && input.files[0]) {
+        compressImage(input.files[0], maxWidth, 0.72, function(base64) {
+          siteData[key] = base64;
+          const imgElem = document.getElementById(previewId);
+          imgElem.src = base64;
+          imgElem.style.display = 'block';
+        });
+      }
+    }
+
+    function changeHlCover(input, hlIdx) {
+      if (input.files && input.files[0]) {
+        compressImage(input.files[0], 350, 0.7, function(base64) {
+          siteData.highlights[hlIdx].cover = base64;
+          document.getElementById(`hlCoverPreview_${hlIdx}`).src = base64;
+        });
+      }
+    }
+
+    function addStoryImage(input, hlIdx) {
+      if (input.files && input.files[0]) {
+        if (!siteData.highlights[hlIdx].stories) siteData.highlights[hlIdx].stories = [];
+
+        compressImage(input.files[0], 500, 0.68, function(base64) {
+          siteData.highlights[hlIdx].stories.push(base64);
+          renderAdminPanels();
+        });
+      }
+    }
+
+    function removeStoryImage(hlIdx, storyIdx) {
+      siteData.highlights[hlIdx].stories.splice(storyIdx, 1);
+      renderAdminPanels();
+    }
+
+    function changePostImage(input, index) {
+      if (input.files && input.files[0]) {
+        compressImage(input.files[0], 500, 0.7, function(base64) {
+          if (!siteData.posts) siteData.posts = [...DEFAULT_POSTS];
+          siteData.posts[index] = base64;
+          document.getElementById(`postSlotImg_${index}`).src = base64;
+        });
+      }
+    }
+
+    async function saveAllToCloud() {
+      const btn = document.getElementById('saveAllBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกข้อมูล...';
+
+      siteData.storeName = document.getElementById('storeNameInput').value.trim() || '𝒮yloriaིྀ ♡';
+      siteData.storeBio = document.getElementById('storeBioInput').value;
+      siteData.statPosts = document.getElementById('statPostsInput').value.trim() || '6';
+      siteData.statFollowers = document.getElementById('statFollowersInput').value.trim() || '2.4k';
+      siteData.statFollowing = document.getElementById('statFollowingInput').value.trim() || '189';
+      siteData.musicUrl = document.getElementById('musicUrlInput').value.trim();
+
+      for (let i = 0; i < 4; i++) {
+        const titleVal = document.getElementById(`hlTitle_${i}`).value.trim();
+        if (siteData.highlights[i]) {
+          siteData.highlights[i].title = titleVal || DEFAULT_HIGHLIGHTS[i]?.title || `Highlight ${i + 1}`;
+        }
+      }
+
+      try {
+        await db.collection("syloria_app_v1").doc("profile_data").set(siteData);
+        alert('บันทึกข้อมูล ไฮไลท์ และ 6 โพสต์ขึ้นระบบเรียบร้อยแล้วค่ะ');
+      } catch (err) {
+        console.error(err);
+        alert('เกิดข้อผิดพลาดในการบันทึก กรุณาลองใหม่อีกครั้งนะคับ');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'บันทึกขึ้นระบบ (หน้าเว็บเปลี่ยนทันที)';
+      }
+    }
+
+    function listenReviewsAdmin() {
+      db.collection("syloria_reviews_v1")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(snapshot => {
+          const container = document.getElementById('reviewsAdminContainer');
+          if (snapshot.empty) {
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); font-size: 12.5px;">ไม่มีรีวิวในระบบ</p>';
+            return;
+          }
+
+          let html = '';
+          snapshot.forEach(doc => {
+            const r = doc.data();
+            html += `
+              <div class="review-item">
+                <div style="flex: 1; padding-right: 8px;">
+                  <div style="font-weight: 700; font-size: 13.5px;">${r.name}</div>
+                  <div style="font-size: 12px; margin: 2px 0;">${'★'.repeat(r.stars || 5)}</div>
+                  <div style="font-size: 12.5px; color: #3a3037;">${r.feedback}</div>
+                </div>
+                <button class="btn-delete" onclick="deleteReview('${doc.id}')">ลบ</button>
+              </div>
+            `;
+          });
+          container.innerHTML = html;
+        });
+    }
+
+    async function deleteReview(docId) {
+      if (confirm('ต้องการลบรีวิวนี้ใช่หรือไม่คะ?')) {
+        try {
+          await db.collection("syloria_reviews_v1").doc(docId).delete();
+        } catch (e) {
+          console.error(e);
+        }
+      }
+    }
+
+    const adminOrbBox = document.getElementById('adminOrbContainer');
+    function createAdminOrb() {
+      const orb = document.createElement('div');
+      orb.className = 'soft-orb';
+      const size = 26 + Math.random() * 64;
+      orb.style.width = size + 'px';
+      orb.style.height = size + 'px';
+      orb.style.left = (Math.random() * 94) + 'vw';
+      orb.style.animationDuration = (10 + Math.random() * 7) + 's';
+      adminOrbBox.appendChild(orb);
+      setTimeout(() => { orb.remove(); }, 18000);
+    }
+    for (let i = 0; i < 5; i++) {
+      setTimeout(createAdminOrb, i * 450);
+    }
+    setInterval(createAdminOrb, 1600);
+  </script>
+</body>
+</html>
