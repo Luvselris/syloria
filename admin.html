@@ -554,6 +554,9 @@
       return String(url).trim().replace(/([?&])dl=0\b/i, '$1raw=1');
     }
 
+    const DEFAULT_BANNER = "https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1";
+    const DEFAULT_PROFILE = "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1";
+
     const DEFAULT_HIGHLIGHTS = [
       {
         title: "ׄ𓈒♡ׅ྇𓈒ׄ࿐ׅׄ‧𓂂",
@@ -587,8 +590,8 @@
     ];
 
     let siteData = {
-      banner: "https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1",
-      profile: "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1",
+      banner: DEFAULT_BANNER,
+      profile: DEFAULT_PROFILE,
       storeName: "𝒮yloriaིྀ ♡",
       storeBio: "Welcome to 𝒮yloriaིྀ ♡\n♡ app premium ขายป้าย เติมเกม\n  ྀི ⠀contact⠀ ֹ⠀ seiya⠀𓈒⠀۶ৎ\nℒine id⠀𓈒⠀@586mzifu",
       statPosts: "6",
@@ -600,7 +603,7 @@
     };
 
     window.onload = function() {
-      if (sessionStorage.getItem('syloria_admin_auth_v1') === 'true') {
+      if (sessionStorage.getItem('syloria_admin_auth_v2') === 'true') {
         showDashboard();
       }
     };
@@ -612,7 +615,7 @@
       const err = document.getElementById('loginError');
 
       if (email.toLowerCase() === AUTH_EMAIL.toLowerCase() && pass === AUTH_PASS) {
-        sessionStorage.setItem('syloria_admin_auth_v1', 'true');
+        sessionStorage.setItem('syloria_admin_auth_v2', 'true');
         err.style.display = 'none';
         showDashboard();
       } else {
@@ -621,7 +624,7 @@
     }
 
     function handleLogout() {
-      sessionStorage.removeItem('syloria_admin_auth_v1');
+      sessionStorage.removeItem('syloria_admin_auth_v2');
       document.getElementById('dashboardView').style.display = 'none';
       document.getElementById('loginView').style.display = 'flex';
     }
@@ -631,7 +634,7 @@
       document.getElementById('dashboardView').style.display = 'block';
 
       try {
-        const doc = await db.collection("syloria_app_v1").doc("profile_data").get();
+        const doc = await db.collection("syloria_app_v2").doc("profile_data").get();
         if (doc.exists) {
           const loaded = doc.data();
           siteData = { ...siteData, ...loaded };
@@ -654,16 +657,14 @@
     }
 
     function renderAdminPanels() {
-      if (siteData.banner) {
-        const b = document.getElementById('bannerPreview');
-        b.src = normalizeMediaUrl(siteData.banner);
-        b.style.display = 'block';
-      }
-      if (siteData.profile) {
-        const p = document.getElementById('profilePreview');
-        p.src = normalizeMediaUrl(siteData.profile);
-        p.style.display = 'block';
-      }
+      const b = document.getElementById('bannerPreview');
+      b.src = normalizeMediaUrl(siteData.banner) || DEFAULT_BANNER;
+      b.style.display = 'block';
+
+      const p = document.getElementById('profilePreview');
+      p.src = normalizeMediaUrl(siteData.profile) || DEFAULT_PROFILE;
+      p.style.display = 'block';
+
       document.getElementById('storeNameInput').value = siteData.storeName || '𝒮yloriaིྀ ♡';
       document.getElementById('storeBioInput').value = siteData.storeBio || '';
       document.getElementById('statPostsInput').value = siteData.statPosts || '6';
@@ -701,7 +702,7 @@
           </div>
         `;
 
-        const defaultCover = DEFAULT_HIGHLIGHTS[hIdx]?.cover || siteData.profile;
+        const defaultCover = DEFAULT_HIGHLIGHTS[hIdx]?.cover || DEFAULT_PROFILE;
         card.innerHTML = `
           <div style="font-weight: 700; color: var(--title-color); margin-bottom: 8px;">ไฮไลท์ที่ ${hIdx + 1}</div>
           <div class="hl-header-row">
@@ -835,7 +836,7 @@
       }
 
       try {
-        await db.collection("syloria_app_v1").doc("profile_data").set(siteData);
+        await db.collection("syloria_app_v2").doc("profile_data").set(siteData);
         alert('บันทึกข้อมูล ไฮไลท์ และ 6 โพสต์ขึ้นระบบเรียบร้อยแล้วค่ะ');
       } catch (err) {
         console.error(err);
@@ -847,7 +848,7 @@
     }
 
     function listenReviewsAdmin() {
-      db.collection("syloria_reviews_v1")
+      db.collection("syloria_reviews_v2")
         .orderBy("createdAt", "desc")
         .onSnapshot(snapshot => {
           const container = document.getElementById('reviewsAdminContainer');
@@ -877,7 +878,7 @@
     async function deleteReview(docId) {
       if (confirm('ต้องการลบรีวิวนี้ใช่หรือไม่คะ?')) {
         try {
-          await db.collection("syloria_reviews_v1").doc(docId).delete();
+          await db.collection("syloria_reviews_v2").doc(docId).delete();
         } catch (e) {
           console.error(e);
         }
