@@ -48,7 +48,6 @@
       position: relative;
     }
 
-    /* ฟองฟุ้งๆ กลมๆ ลอยนุ่มๆ */
     .floating-container {
       position: fixed;
       inset: 0;
@@ -670,12 +669,12 @@
 
       <div class="section-card">
         <div class="banner-container">
-          <img id="mainBanner" class="banner-gif" src="https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&dl=0" alt="Banner">
+          <img id="mainBanner" class="banner-gif" src="https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1" alt="Banner">
         </div>
 
         <div class="ig-profile-header">
           <div class="ig-avatar-wrap">
-            <img id="mainProfile" class="ig-avatar" src="https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&dl=0" alt="Profile">
+            <img id="mainProfile" class="ig-avatar" src="https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1" alt="Profile">
           </div>
           <div class="ig-stats-row">
             <div class="ig-stat-col">
@@ -826,6 +825,9 @@
     }
     const db = firebase.firestore();
 
+    const DEFAULT_BANNER = "https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1";
+    const DEFAULT_PROFILE = "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1";
+
     const DEFAULT_HIGHLIGHTS = [
       {
         title: "ׄ𓈒♡ׅ྇𓈒ׄ࿐ׅׄ‧𓂂",
@@ -865,7 +867,7 @@
       const container = document.getElementById('highlightsList');
       container.innerHTML = '';
       currentHighlights.slice(0, 4).forEach((hl, index) => {
-        const fallbackCover = DEFAULT_HIGHLIGHTS[index]?.cover || "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1";
+        const fallbackCover = DEFAULT_HIGHLIGHTS[index]?.cover || DEFAULT_PROFILE;
         const coverSrc = normalizeMediaUrl(hl.cover) || fallbackCover;
         const item = document.createElement('div');
         item.className = 'highlight-item';
@@ -980,8 +982,8 @@
 
     function applySiteData(data) {
       if (!data) return;
-      if (data.banner) document.getElementById('mainBanner').src = normalizeMediaUrl(data.banner);
-      if (data.profile) document.getElementById('mainProfile').src = normalizeMediaUrl(data.profile);
+      document.getElementById('mainBanner').src = normalizeMediaUrl(data.banner) || DEFAULT_BANNER;
+      document.getElementById('mainProfile').src = normalizeMediaUrl(data.profile) || DEFAULT_PROFILE;
       if (data.storeName) document.getElementById('storeNameText').textContent = data.storeName;
       if (data.storeBio) document.getElementById('storeBioText').textContent = data.storeBio;
 
@@ -1016,7 +1018,7 @@
     renderHighlights();
     renderPostsGrid(currentPosts);
 
-    db.collection("syloria_app_v1").doc("profile_data").onSnapshot(doc => {
+    db.collection("syloria_app_v2").doc("profile_data").onSnapshot(doc => {
       if (doc.exists) {
         applySiteData(doc.data());
       }
@@ -1033,7 +1035,7 @@
     }
 
     function listenReviews() {
-      db.collection("syloria_reviews_v1")
+      db.collection("syloria_reviews_v2")
         .orderBy("createdAt", "desc")
         .onSnapshot(snapshot => {
           const container = document.getElementById('reviewsContainer');
@@ -1079,7 +1081,7 @@
         const now = new Date();
         const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
 
-        await db.collection("syloria_reviews_v1").add({
+        await db.collection("syloria_reviews_v2").add({
           name: name,
           stars: currentRating,
           feedback: feedback,
