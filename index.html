@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>𝒮yloriaིྀ ♡</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore-compat.js"></script>
+
+  <style>
+    :root {
+      --bg-color: #2a2328;
+      --bg-grad-top: #4d454a;
+      --bg-grad-bot: #151214;
+      --card-bg: rgba(252, 246, 248, 0.96);
+      --accent-plum: #3f353c;
+      --accent-deep: #2a2328;
+      --accent-mauve: #7e6a77;
+      --accent-blush: #f9e6ec;
+      --accent-lilac: #d2b0c7;
+      --accent-slate: #8f8f91;
+      --border-soft: #dfd4da;
+      --text-main: #2a2328;
+      --text-muted: #6e636b;
+      --title-color: #3f353c;
+      --btn-bg: #3f353c;
+      --btn-hover: #544650;
+      --glow-shadow: 0 12px 32px rgba(21, 18, 20, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Quicksand', 'Mitr', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: radial-gradient(circle at top, var(--bg-grad-top) 0%, var(--bg-color) 52%, var(--bg-grad-bot) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ฟองฟุ้งๆ กลมๆ ลอยนุ่มๆ */
+    .floating-container {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .soft-orb {
+      position: absolute;
+      bottom: -140px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, rgba(250, 232, 238, 0.28), rgba(210, 176, 199, 0.11) 62%, rgba(63, 53, 60, 0) 100%);
+      filter: blur(1px);
+      animation: orbFloat linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes orbFloat {
+      0% {
+        transform: translate3d(0, 0, 0) scale(0.92);
+        opacity: 0;
+      }
+      18% { opacity: 0.75; }
+      82% { opacity: 0.65; }
+      100% {
+        transform: translate3d(24px, -120vh, 0) scale(1.08);
+        opacity: 0;
+      }
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 0 auto;
+      padding: 24px 16px 80px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .nav-tabs-box {
+      display: flex;
+      background: rgba(252, 246, 248, 0.95);
+      backdrop-filter: blur(12px);
+      padding: 5px;
+      border-radius: 25px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 6px 18px rgba(21, 18, 20, 0.28);
+      margin-bottom: 16px;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 10px 0;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.25s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--btn-hover), var(--btn-bg));
+      color: #fdf9fa;
+      box-shadow: 0 4px 14px rgba(63, 53, 60, 0.36);
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      border-radius: 28px;
+      padding: 16px;
+      box-shadow: var(--glow-shadow);
+      border: 2px solid #ffffff;
+      margin-bottom: 16px;
+    }
+
+    .banner-container {
+      width: 100%;
+      height: 146px;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      background: var(--accent-blush);
+      border: 1.5px solid var(--border-soft);
+    }
+
+    .banner-gif {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .ig-profile-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 0 4px 14px;
+    }
+
+    .ig-avatar-wrap {
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .ig-avatar {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--accent-plum);
+      box-shadow: 0 4px 14px rgba(63, 53, 60, 0.24);
+      background: #ffffff;
+      display: block;
+    }
+
+    .ig-stats-row {
+      flex: 1;
+      display: flex;
+      justify-content: space-around;
+      text-align: center;
+    }
+
+    .ig-stat-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stat-num {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--title-color);
+    }
+
+    .stat-label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    .ig-bio-wrap {
+      padding: 0 6px 14px;
+    }
+
+    .ig-username {
+      font-size: 17.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+      letter-spacing: 0.2px;
+    }
+
+    .ig-bio-box {
+      background: linear-gradient(145deg, #ffffff 0%, #faf0f4 100%);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 4px 12px rgba(63, 53, 60, 0.06);
+    }
+
+    .ig-bio-text {
+      font-size: 13px;
+      line-height: 1.75;
+      color: #3a3037;
+      white-space: pre-line;
+      text-align: center;
+    }
+
+    .highlights-scroll {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 6px 4px;
+      border-top: 1.5px dashed var(--border-soft);
+      overflow-x: auto;
+    }
+
+    .highlight-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      width: 76px;
+    }
+
+    .highlight-ring {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      padding: 2.5px;
+      background: linear-gradient(135deg, var(--accent-lilac), var(--accent-plum));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+      box-shadow: 0 4px 12px rgba(63, 53, 60, 0.2);
+    }
+
+    .highlight-ring:hover {
+      transform: scale(1.06);
+    }
+
+    .highlight-thumb {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #fcf6f8;
+      background: #ffffff;
+      display: block;
+    }
+
+    .highlight-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-top: 6px;
+      text-align: center;
+      width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .posts-grid-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--title-color);
+      margin-bottom: 12px;
+      padding-left: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .posts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .post-item {
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 4px 12px rgba(63, 53, 60, 0.14);
+      background: var(--accent-blush);
+    }
+
+    .post-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.25s ease;
+    }
+
+    .post-item img:hover {
+      transform: scale(1.06);
+    }
+
+    .review-welcome-box {
+      background: #ffffff;
+      border: 1.5px dashed var(--accent-mauve);
+      border-radius: 20px;
+      padding: 14px 16px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--title-color);
+      font-weight: 700;
+      margin-bottom: 14px;
+      box-shadow: 0 3px 10px rgba(63, 53, 60, 0.08);
+    }
+
+    .btn-add-review {
+      width: 100%;
+      background: linear-gradient(135deg, var(--btn-hover), var(--btn-bg));
+      color: #fdf9fa;
+      border: none;
+      padding: 12px;
+      border-radius: 20px;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(63, 53, 60, 0.28);
+      transition: all 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .btn-add-review:active {
+      transform: scale(0.98);
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .review-bubble {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 14px 16px;
+      border: 1.5px solid var(--border-soft);
+      box-shadow: 0 3px 10px rgba(63, 53, 60, 0.08);
+    }
+
+    .review-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .review-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .review-stars {
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .review-desc {
+      font-size: 13px;
+      color: #3a3037;
+      line-height: 1.5;
+      white-space: pre-line;
+    }
+
+    .review-time {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      text-align: right;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 18, 20, 0.56);
+      backdrop-filter: blur(6px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fcf6f8;
+      border-radius: 26px;
+      padding: 22px 20px;
+      box-shadow: 0 16px 40px rgba(21, 18, 20, 0.5);
+      border: 2px solid #ffffff;
+      animation: popIn 0.25s ease;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--title-color);
+    }
+
+    .close-btn {
+      background: var(--accent-blush);
+      border: 1px solid var(--border-soft);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: var(--title-color);
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .input-field, .textarea-field {
+      width: 100%;
+      padding: 11px 16px;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 18px;
+      font-size: 13px;
+      background: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+    }
+
+    .input-field:focus, .textarea-field:focus {
+      border-color: var(--accent-plum);
+      box-shadow: 0 0 0 3px rgba(63, 53, 60, 0.14);
+    }
+
+    .star-select-box {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 26px;
+      cursor: pointer;
+      opacity: 0.22;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .star-btn.active {
+      opacity: 1;
+      transform: scale(1.15);
+    }
+
+    .story-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(21, 18, 20, 0.95);
+      z-index: 99999;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(8px);
+    }
+
+    .story-modal.active {
+      display: flex;
+    }
+
+    .story-card {
+      width: 100%;
+      max-width: 410px;
+      height: 88vh;
+      max-height: 780px;
+      position: relative;
+      background: #151214;
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .story-bars {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 3px;
+      z-index: 10;
+    }
+
+    .story-bar {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.35);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .story-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #fdf9fa;
+      transition: width 0.1s linear;
+    }
+
+    .story-header {
+      position: absolute;
+      top: 26px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+      color: #fdf9fa;
+    }
+
+    .story-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .story-header-thumb {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1.5px solid #fdf9fa;
+      object-fit: cover;
+    }
+
+    .story-header-name {
+      font-size: 14px;
+      font-weight: 700;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .story-close-btn {
+      background: rgba(0, 0, 0, 0.45);
+      border: none;
+      color: #fdf9fa;
+      font-size: 20px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-image-container {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #151214;
+    }
+
+    .story-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .story-tap-left, .story-tap-right {
+      position: absolute;
+      top: 60px;
+      bottom: 0;
+      width: 45%;
+      z-index: 5;
+      cursor: pointer;
+    }
+    .story-tap-left { left: 0; }
+    .story-tap-right { right: 0; }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #000000;
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="floating-container" id="orbContainer"></div>
+  <audio id="bgMusic" loop autoplay playsinline preload="auto" src="https://file.garden/asG8Gt-rqWIpi3II/The%20Weeknd%2C%20JENNIE%20%26%20Lily%20Rose%20Depp%20-%20One%20Of%20The%20Girls%20(Official%20Audio).mp3"></audio>
+
+  <div class="container">
+
+    <div class="nav-tabs-box">
+      <button type="button" class="tab-btn active" id="tabHomeBtn" onclick="switchTab('home')">
+        <span>Home</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabReviewBtn" onclick="switchTab('review')">
+        <span>Review</span>
+      </button>
+    </div>
+
+    <!-- 1. หน้า HOME -->
+    <div id="homeContent" class="tab-content active">
+
+      <div class="section-card">
+        <div class="banner-container">
+          <img id="mainBanner" class="banner-gif" src="https://www.dropbox.com/scl/fi/ua2gesqr6tlaq5mmap7wb/IMG_6083.jpeg?rlkey=8523j1pnt749as1wdwu2xrkym&st=5ezkxq0h&raw=1" alt="Banner">
+        </div>
+
+        <div class="ig-profile-header">
+          <div class="ig-avatar-wrap">
+            <img id="mainProfile" class="ig-avatar" src="https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1" alt="Profile">
+          </div>
+          <div class="ig-stats-row">
+            <div class="ig-stat-col">
+              <span class="stat-num" id="statPosts">6</span>
+              <span class="stat-label">posts</span>
+            </div>
+            <div class="ig-stat-col">
+              <span class="stat-num" id="statFollowers">2.4k</span>
+              <span class="stat-label">followers</span>
+            </div>
+            <div class="ig-stat-col">
+              <span class="stat-num" id="statFollowing">189</span>
+              <span class="stat-label">following</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ig-bio-wrap">
+          <div class="ig-username" id="storeNameText">𝒮yloriaིྀ ♡</div>
+          <div class="ig-bio-box">
+            <div class="ig-bio-text" id="storeBioText">Welcome to 𝒮yloriaིྀ ♡
+♡ app premium ขายป้าย เติมเกม
+  ྀི ⠀contact⠀ ֹ⠀ seiya⠀𓈒⠀۶ৎ
+ℒine id⠀𓈒⠀@586mzifu</div>
+          </div>
+        </div>
+
+        <div class="highlights-scroll" id="highlightsList"></div>
+      </div>
+
+      <div class="section-card">
+        <div class="posts-grid-title">Posts (6 posts)</div>
+        <div class="posts-grid" id="postsGridContainer"></div>
+      </div>
+
+    </div>
+
+    <!-- 2. หน้า REVIEW -->
+    <div id="reviewContent" class="tab-content">
+      <div class="section-card">
+        <div class="review-welcome-box">
+          review dailoey naka♡
+        </div>
+
+        <button type="button" class="btn-add-review" onclick="openReviewModal()">
+          + add review
+        </button>
+
+        <div class="reviews-list" id="reviewsContainer">
+          <p style="text-align: center; color: var(--text-muted); font-size: 12.5px;">กำลังโหลดรีวิว...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">♱ thank you for supporting 𝒮eiyུa ໒꒱ིྀ</div>
+
+  </div>
+
+  <!-- POPUP FORM ADD REVIEW -->
+  <div class="modal-overlay" id="reviewModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="modal-title">+ add review ♡</span>
+        <button type="button" class="close-btn" onclick="closeReviewModal()">x</button>
+      </div>
+
+      <div class="star-select-box">
+        <button type="button" class="star-btn active" onclick="setStars(1)">★</button>
+        <button type="button" class="star-btn active" onclick="setStars(2)">★</button>
+        <button type="button" class="star-btn active" onclick="setStars(3)">★</button>
+        <button type="button" class="star-btn active" onclick="setStars(4)">★</button>
+        <button type="button" class="star-btn active" onclick="setStars(5)">★</button>
+      </div>
+
+      <input type="text" class="input-field" id="customerName" placeholder="your name">
+      <textarea class="textarea-field" id="customerFeedback" rows="4" placeholder="review here . . ."></textarea>
+
+      <button type="button" class="btn-add-review" id="submitReviewBtn" style="margin-bottom: 0;" onclick="sendReview()">
+        ส่งรีวิว ♡
+      </button>
+    </div>
+  </div>
+
+  <!-- STORY VIEWER MODAL -->
+  <div class="story-modal" id="storyModal">
+    <div class="story-card">
+      <div class="story-bars" id="storyBars"></div>
+
+      <div class="story-header">
+        <div class="story-header-left">
+          <img id="storyHeaderThumb" class="story-header-thumb" src="">
+          <span id="storyHeaderName" class="story-header-name">Highlight</span>
+        </div>
+        <button class="story-close-btn" onclick="closeStory()">x</button>
+      </div>
+
+      <div class="story-image-container">
+        <img id="storyImage" class="story-image" src="">
+        <div class="story-tap-left" onclick="prevStoryImage()"></div>
+        <div class="story-tap-right" onclick="nextStoryImage()"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function normalizeMediaUrl(url) {
+      if (!url) return '';
+      return String(url).trim().replace(/([?&])dl=0\b/i, '$1raw=1');
+    }
+
+    function switchTab(tab) {
+      const homeContent = document.getElementById('homeContent');
+      const reviewContent = document.getElementById('reviewContent');
+      const homeBtn = document.getElementById('tabHomeBtn');
+      const reviewBtn = document.getElementById('tabReviewBtn');
+
+      if (tab === 'home') {
+        homeContent.classList.add('active');
+        reviewContent.classList.remove('active');
+        homeBtn.classList.add('active');
+        reviewBtn.classList.remove('active');
+      } else {
+        homeContent.classList.remove('active');
+        reviewContent.classList.add('active');
+        homeBtn.classList.remove('active');
+        reviewBtn.classList.add('active');
+      }
+    }
+
+    function openReviewModal() {
+      document.getElementById('reviewModal').classList.add('active');
+    }
+    function closeReviewModal() {
+      document.getElementById('reviewModal').classList.remove('active');
+    }
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCpAGDSy1NRgmLV_g7qJrCpwOhU9MrfQyY",
+      authDomain: "benefitie.firebaseapp.com",
+      projectId: "benefitie",
+      storageBucket: "benefitie.firebasestorage.app",
+      messagingSenderId: "270365672215",
+      appId: "1:270365672215:web:230d1491091e26ce83ed52"
+    };
+
+    if (!firebase.apps.length) {
+      firebase.initializeApp(firebaseConfig);
+    }
+    const db = firebase.firestore();
+
+    const DEFAULT_HIGHLIGHTS = [
+      {
+        title: "ׄ𓈒♡ׅ྇𓈒ׄ࿐ׅׄ‧𓂂",
+        cover: "https://www.dropbox.com/scl/fi/o8zwijchgwswir2ywv1sj/IMG_6098.jpeg?rlkey=fow15d5bzk5fwc7saysz3qfv5&st=mymfb8p4&raw=1",
+        stories: []
+      },
+      {
+        title: "𓈒ִ♥︎͙𓈒ᯫཾׅ",
+        cover: "https://www.dropbox.com/scl/fi/jn33g6omp1uxzonkrmsz1/IMG_6099.jpeg?rlkey=dflsi1ys8f2mlqvkj16ndrjw6&st=2st11a1q&raw=1",
+        stories: []
+      },
+      {
+        title: "❯ׄ𓂂•̩̩͙ཾ.♡ᚐ𓈒",
+        cover: "https://www.dropbox.com/scl/fi/kjpzon2aj1vwy4z9e60p3/IMG_6100.jpeg?rlkey=8xikw203kk425vc5i3npazta7&st=jgfrv6zf&raw=1",
+        stories: []
+      },
+      {
+        title: ".ׄ𓂂ཾׅׄ࿓‧˙ׅ༅𓈒܁",
+        cover: "https://www.dropbox.com/scl/fi/ey01n3pazq8e715szbcb3/IMG_6101.jpeg?rlkey=37lqu6e81amxo39jnmjo3ur7i&st=67tv54g0&raw=1",
+        stories: []
+      }
+    ];
+
+    const DEFAULT_POSTS = [
+      "https://www.dropbox.com/scl/fi/gab1k3zaommjtan9wx6m5/IMG_6102.jpeg?rlkey=usogmeo7c5p9a2ev1s36qd4ei&st=0rp083li&raw=1",
+      "https://www.dropbox.com/scl/fi/r6lk2syisugu2igiqei62/IMG_6103.jpeg?rlkey=5sa5eq1pmcq2yp6u2ivezkrcu&st=r4w613t3&raw=1",
+      "https://www.dropbox.com/scl/fi/217bil37yfj0cbbulz0q7/IMG_6104.jpeg?rlkey=ndcr9f2dqh3cnrsvhptn0t0bf&st=cdf14qtj&raw=1",
+      "https://www.dropbox.com/scl/fi/lf03br0prea381xz75zv9/IMG_6105.jpeg?rlkey=gkeusi2v79rrwuaq9o3lcy376&st=4bfplsbi&raw=1",
+      "https://www.dropbox.com/scl/fi/ty18xou38ae4iooxjat45/IMG_6106.jpeg?rlkey=askpzblbdeigcvew9y6mth04p&st=n17m98l7&raw=1",
+      "https://www.dropbox.com/scl/fi/nu7vhw2e97p3d2b7bjpjs/IMG_6107.jpeg?rlkey=icx422c73xmcw4hqbsb4gca7f&st=l7wb3rw0&raw=1"
+    ];
+
+    let currentHighlights = DEFAULT_HIGHLIGHTS.map(h => ({ ...h, stories: [...h.stories] }));
+    let currentPosts = [...DEFAULT_POSTS];
+
+    function renderHighlights() {
+      const container = document.getElementById('highlightsList');
+      container.innerHTML = '';
+      currentHighlights.slice(0, 4).forEach((hl, index) => {
+        const fallbackCover = DEFAULT_HIGHLIGHTS[index]?.cover || "https://www.dropbox.com/scl/fi/8xgdpmck04i4pyd5wubxf/line_oa_chat_261206_144815.jpeg?rlkey=q6pvd4zujytgml0ir78gqao1n&st=mmj056xk&raw=1";
+        const coverSrc = normalizeMediaUrl(hl.cover) || fallbackCover;
+        const item = document.createElement('div');
+        item.className = 'highlight-item';
+        item.onclick = () => openStory(index);
+        item.innerHTML = `
+          <div class="highlight-ring">
+            <img src="${coverSrc}" class="highlight-thumb" alt="${hl.title || 'Highlight ' + (index + 1)}">
+          </div>
+          <div class="highlight-label">${hl.title || DEFAULT_HIGHLIGHTS[index]?.title || ('Highlight ' + (index + 1))}</div>
+        `;
+        container.appendChild(item);
+      });
+    }
+
+    let activeHlIndex = 0;
+    let activeStoryIndex = 0;
+    let storyTimer = null;
+    const STORY_DURATION = 4500;
+
+    function openStory(hlIndex) {
+      activeHlIndex = hlIndex;
+      activeStoryIndex = 0;
+      const hl = currentHighlights[hlIndex];
+
+      if (!hl || !Array.isArray(hl.stories) || hl.stories.length === 0) {
+        alert('ไฮไลท์นี้ยังไม่มีรูปสตอรี่ค่ะ ♡');
+        return;
+      }
+
+      const fallbackCover = DEFAULT_HIGHLIGHTS[hlIndex]?.cover || normalizeMediaUrl(hl.stories[0]);
+      document.getElementById('storyHeaderThumb').src = normalizeMediaUrl(hl.cover) || fallbackCover;
+      document.getElementById('storyHeaderName').textContent = hl.title || DEFAULT_HIGHLIGHTS[hlIndex]?.title || 'Highlight';
+
+      const barsBox = document.getElementById('storyBars');
+      barsBox.innerHTML = '';
+      hl.stories.forEach((_, idx) => {
+        const b = document.createElement('div');
+        b.className = 'story-bar';
+        b.innerHTML = `<div class="story-bar-fill" id="storyBar_${idx}"></div>`;
+        barsBox.appendChild(b);
+      });
+
+      document.getElementById('storyModal').classList.add('active');
+      showStorySlide();
+    }
+
+    function showStorySlide() {
+      clearTimeout(storyTimer);
+      const hl = currentHighlights[activeHlIndex];
+      const total = hl.stories.length;
+
+      if (activeStoryIndex >= total) {
+        closeStory();
+        return;
+      }
+
+      document.getElementById('storyImage').src = normalizeMediaUrl(hl.stories[activeStoryIndex]);
+
+      for (let i = 0; i < total; i++) {
+        const barFill = document.getElementById(`storyBar_${i}`);
+        if (!barFill) continue;
+        if (i < activeStoryIndex) {
+          barFill.style.width = '100%';
+        } else if (i === activeStoryIndex) {
+          barFill.style.width = '100%';
+          barFill.style.transition = `width ${STORY_DURATION}ms linear`;
+        } else {
+          barFill.style.width = '0%';
+          barFill.style.transition = 'none';
+        }
+      }
+
+      storyTimer = setTimeout(() => {
+        nextStoryImage();
+      }, STORY_DURATION);
+    }
+
+    function nextStoryImage() {
+      const hl = currentHighlights[activeHlIndex];
+      if (activeStoryIndex < hl.stories.length - 1) {
+        activeStoryIndex++;
+        showStorySlide();
+      } else {
+        closeStory();
+      }
+    }
+
+    function prevStoryImage() {
+      if (activeStoryIndex > 0) {
+        activeStoryIndex--;
+        showStorySlide();
+      }
+    }
+
+    function closeStory() {
+      clearTimeout(storyTimer);
+      document.getElementById('storyModal').classList.remove('active');
+    }
+
+    function renderPostsGrid(posts) {
+      const container = document.getElementById('postsGridContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < 6; i++) {
+        const rawUrl = (posts && posts[i]) ? posts[i] : DEFAULT_POSTS[i];
+        const imgUrl = normalizeMediaUrl(rawUrl);
+        const item = document.createElement('div');
+        item.className = 'post-item';
+        item.innerHTML = `<img src="${imgUrl}" alt="Post ${i + 1}">`;
+        container.appendChild(item);
+      }
+    }
+
+    function applySiteData(data) {
+      if (!data) return;
+      if (data.banner) document.getElementById('mainBanner').src = normalizeMediaUrl(data.banner);
+      if (data.profile) document.getElementById('mainProfile').src = normalizeMediaUrl(data.profile);
+      if (data.storeName) document.getElementById('storeNameText').textContent = data.storeName;
+      if (data.storeBio) document.getElementById('storeBioText').textContent = data.storeBio;
+
+      if (data.statPosts) document.getElementById('statPosts').textContent = data.statPosts;
+      if (data.statFollowers) document.getElementById('statFollowers').textContent = data.statFollowers;
+      if (data.statFollowing) document.getElementById('statFollowing').textContent = data.statFollowing;
+
+      if (data.highlights && Array.isArray(data.highlights) && data.highlights.length > 0) {
+        currentHighlights = data.highlights.slice(0, 4).map((hl, idx) => ({
+          title: hl.title || DEFAULT_HIGHLIGHTS[idx]?.title || `Highlight ${idx + 1}`,
+          cover: normalizeMediaUrl(hl.cover) || DEFAULT_HIGHLIGHTS[idx]?.cover || '',
+          stories: Array.isArray(hl.stories) ? hl.stories : []
+        }));
+      }
+      renderHighlights();
+
+      if (data.posts && Array.isArray(data.posts) && data.posts.length > 0) {
+        currentPosts = data.posts;
+      }
+      renderPostsGrid(currentPosts);
+
+      if (data.musicUrl) {
+        const music = document.getElementById('bgMusic');
+        const nextMusic = normalizeMediaUrl(data.musicUrl);
+        if (music && music.src !== nextMusic) {
+          music.src = nextMusic;
+          music.play().catch(() => {});
+        }
+      }
+    }
+
+    renderHighlights();
+    renderPostsGrid(currentPosts);
+
+    db.collection("syloria_app_v1").doc("profile_data").onSnapshot(doc => {
+      if (doc.exists) {
+        applySiteData(doc.data());
+      }
+    });
+
+    let currentRating = 5;
+    function setStars(star) {
+      currentRating = star;
+      const btns = document.querySelectorAll('.star-btn');
+      btns.forEach((btn, idx) => {
+        if (idx < star) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+    }
+
+    function listenReviews() {
+      db.collection("syloria_reviews_v1")
+        .orderBy("createdAt", "desc")
+        .onSnapshot(snapshot => {
+          const container = document.getElementById('reviewsContainer');
+          if (snapshot.empty) {
+            container.innerHTML = '<p style="text-align: center; color: var(--text-muted); font-size: 12.5px;">ยังไม่มีรีวิว มารีวิวเป็นคนแรกได้เลยนะคับ</p>';
+            return;
+          }
+
+          let html = '';
+          snapshot.forEach(doc => {
+            const data = doc.data();
+            html += `
+              <div class="review-bubble">
+                <div class="review-header">
+                  <span class="review-name">${data.name}</span>
+                  <span class="review-stars">${'★'.repeat(data.stars || 5)}</span>
+                </div>
+                <div class="review-desc">${data.feedback}</div>
+                <div class="review-time">${data.dateStr || 'เมื่อเร็วๆ นี้'}</div>
+              </div>
+            `;
+          });
+          container.innerHTML = html;
+        });
+    }
+
+    async function sendReview() {
+      const nameInput = document.getElementById('customerName');
+      const feedbackInput = document.getElementById('customerFeedback');
+      const submitBtn = document.getElementById('submitReviewBtn');
+
+      const name = nameInput.value.trim();
+      const feedback = feedbackInput.value.trim();
+
+      if (!name || !feedback) {
+        alert('กรุณากรอกชื่อและข้อความรีวิวก่อนส่งนะคับ ♡');
+        return;
+      }
+
+      submitBtn.disabled = true;
+
+      try {
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+
+        await db.collection("syloria_reviews_v1").add({
+          name: name,
+          stars: currentRating,
+          feedback: feedback,
+          dateStr: dateStr,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        });
+
+        nameInput.value = '';
+        feedbackInput.value = '';
+        setStars(5);
+        closeReviewModal();
+        alert('ขอบคุณสำหรับรีวิวนะคับ ♡');
+      } catch (err) {
+        alert('ส่งรีวิวไม่สำเร็จ ลองใหม่อีกครั้งนะคับ');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    listenReviews();
+
+    const music = document.getElementById('bgMusic');
+    function startMusic() {
+      if (music && music.paused) {
+        music.play().catch(() => {});
+      }
+    }
+    window.addEventListener('DOMContentLoaded', () => {
+      startMusic();
+      document.addEventListener('pointerdown', startMusic, { passive: true });
+      document.addEventListener('touchstart', startMusic, { passive: true });
+      document.addEventListener('click', startMusic, { passive: true });
+    });
+
+    const orbBox = document.getElementById('orbContainer');
+    function createSoftOrb() {
+      const orb = document.createElement('div');
+      orb.className = 'soft-orb';
+      const size = 28 + Math.random() * 68;
+      orb.style.width = size + 'px';
+      orb.style.height = size + 'px';
+      orb.style.left = (Math.random() * 94) + 'vw';
+      orb.style.animationDuration = (10 + Math.random() * 7) + 's';
+      orbBox.appendChild(orb);
+      setTimeout(() => { orb.remove(); }, 18000);
+    }
+    for (let i = 0; i < 6; i++) {
+      setTimeout(createSoftOrb, i * 450);
+    }
+    setInterval(createSoftOrb, 1500);
+  </script>
+</body>
+</html>
